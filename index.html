@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronos — Precision Age Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <main class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+    
+    <!-- Header -->
+    <header class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Chronos</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Precision Age &amp; Time Breakdown</p>
+      </div>
+      <button id="themeToggle" type="button" aria-label="Toggle dark mode"
+        class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+        <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Inputs -->
+    <section class="p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="dobInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Date of Birth
+          </label>
+          <input id="dobInput" type="date"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="targetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Age at Date
+          </label>
+          <input id="targetInput" type="date"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Validation Error -->
+      <div id="errorBox" role="alert" aria-live="polite"
+        class="hidden text-sm text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl px-4 py-2.5">
+      </div>
+
+      <!-- Leap Year Note -->
+      <div id="leapNote"
+        class="hidden text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-4 py-2">
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="resultsSection" class="hidden px-6 pb-6 space-y-5">
+      
+      <!-- Primary Age Card -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+          <div id="resYears" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">Years</div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+          <div id="resMonths" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">Months</div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+          <div id="resDays" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">Days</div>
+        </div>
+      </div>
+
+      <!-- Highlights Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Born On</div>
+          <div id="bornDay" class="text-base font-semibold mt-1">—</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Next Birthday</div>
+          <div id="nextBirthday" class="text-base font-semibold mt-1 tabular-nums">—</div>
+        </div>
+      </div>
+
+      <!-- Total Time Lived Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Time Lived</h2>
+          <span id="liveBadge" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Months</div>
+            <div id="totalMonths" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Weeks</div>
+            <div id="totalWeeks" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Days</div>
+            <div id="totalDays" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Hours</div>
+            <div id="totalHours" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Minutes</div>
+            <div id="totalMinutes" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Total Seconds</div>
+            <div id="totalSeconds" class="font-bold tabular-nums mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="pt-2 flex justify-end">
+        <button id="copyBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm">
+          Copy Summary
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Summary copied to clipboard
+  </div>
+
+  <script>
+    const dobInput = document.getElementById('dobInput');
+    const targetInput = document.getElementById('targetInput');
+    const errorBox = document.getElementById('errorBox');
+    const leapNote = document.getElementById('leapNote');
+    const resultsSection = document.getElementById('resultsSection');
+    const liveBadge = document.getElementById('liveBadge');
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let liveTimer = null;
+    let lastSummary = '';
+
+    const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const fmt = new Intl.NumberFormat('en-US');
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISO(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      return { y, m, d };
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+      resultsSection.classList.add('hidden');
+      leapNote.classList.add('hidden');
+      clearInterval(liveTimer);
+    }
+
+    function calculate() {
+      clearInterval(liveTimer);
+      errorBox.classList.add('hidden');
+      leapNote.classList.add('hidden');
+
+      const dob = parseISO(dobInput.value);
+      const target = parseISO(targetInput.value);
+      if (!dob || !target) {
+        resultsSection.classList.add('hidden');
+        return;
+      }
+
+      const utcDob = Date.UTC(dob.y, dob.m - 1, dob.d);
+      const utcTarget = Date.UTC(target.y, target.m - 1, target.d);
+
+      if (utcTarget < utcDob) {
+        showError('Target date cannot be earlier than the date of birth.');
+        return;
+      }
+
+      // Exact Years, Months, Days
+      let years = target.y - dob.y;
+      let months = target.m - dob.m;
+      let days = target.d - dob.d;
+
+      if (days < 0) {
+        const prevMonthDays = new Date(target.y, target.m - 1, 0).getDate();
+        days += prevMonthDays;
+        months -= 1;
+      }
+      if (months < 0) {
+        months += 12;
+        years -= 1;
+      }
+
+      // Total days (DST-safe via UTC midnight)
+      const totalDays = Math.floor((utcTarget - utcDob) / 86400000);
+      const totalMonths = years * 12 + months;
+      const totalWeeks = Math.floor(totalDays / 7);
+
+      // Day of birth
+      const bornWeekday = WEEKDAYS[new Date(utcDob).getUTCDay()];
+
+      // Next birthday calculation with Feb 29 handling
+      let nextBdayYear = target.y;
+      let nextBdayMonth = dob.m;
+      let nextBdayDay = dob.d;
+      let observedLeap = false;
+
+      function getObservedDate(year) {
+        if (dob.m === 2 && dob.d === 29 && !isLeapYear(year)) {
+          return { m: 2, d: 28, observed: true };
+        }
+        return { m: dob.m, d: dob.d, observed: false };
+      }
+
+      let candidate = getObservedDate(nextBdayYear);
+      let utcNext = Date.UTC(nextBdayYear, candidate.m - 1, candidate.d);
+
+      if (utcNext < utcTarget) {
+        nextBdayYear += 1;
+        candidate = getObservedDate(nextBdayYear);
+        utcNext = Date.UTC(nextBdayYear, candidate.m - 1, candidate.d);
+      }
+
+      observedLeap = candidate.observed;
+      const daysUntilBday = Math.floor((utcNext - utcTarget) / 86400000);
+      const nextBdayWeekday = WEEKDAYS[new Date(utcNext).getUTCDay()];
+
+      if (dob.m === 2 && dob.d === 29 && observedLeap) {
+        leapNote.textContent = `Leap-day birthday detected: observed on Feb 28 in non-leap year ${nextBdayYear}.`;
+        leapNote.classList.remove('hidden');
+      }
+
+      // Update UI
+      document.getElementById('resYears').textContent = fmt.format(years);
+      document.getElementById('resMonths').textContent = fmt.format(months);
+      document.getElementById('resDays').textContent = fmt.format(days);
+      document.getElementById('bornDay').textContent = bornWeekday;
+
+      const nextBdayEl = document.getElementById('nextBirthday');
+      if (daysUntilBday === 0) {
+        nextBdayEl.textContent = '🎉 Happy Birthday Today!';
+      } else {
+        nextBdayEl.textContent = `${fmt.format(daysUntilBday)} days (${nextBdayWeekday})`;
+      }
+
+      document.getElementById('totalMonths').textContent = fmt.format(totalMonths);
+      document.getElementById('totalWeeks').textContent = fmt.format(totalWeeks);
+      document.getElementById('totalDays').textContent = fmt.format(totalDays);
+
+      const isToday = targetInput.value === getTodayISO();
+      liveBadge.classList.toggle('hidden', !isToday);
+
+      function updateSubDayUnits() {
+        let extraSeconds = 0;
+        if (isToday) {
+          const now = new Date();
+          extraSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        }
+        const totalSecs = totalDays * 86400 + extraSeconds;
+        document.getElementById('totalHours').textContent = fmt.format(Math.floor(totalSecs / 3600));
+        document.getElementById('totalMinutes').textContent = fmt.format(Math.floor(totalSecs / 60));
+        document.getElementById('totalSeconds').textContent = fmt.format(totalSecs);
+      }
+
+      updateSubDayUnits();
+      if (isToday) {
+        liveTimer = setInterval(updateSubDayUnits, 1000);
+      }
+
+      lastSummary = `Age: ${years} years, ${months} months, ${days} days | Born on: ${bornWeekday} | Total days lived: ${fmt.format(totalDays)} | Next birthday: ${daysUntilBday === 0 ? 'Today!' : `in ${daysUntilBday} days`}`;
+      resultsSection.classList.remove('hidden');
+    }
+
+    // Copy summary
+    copyBtn.addEventListener('click', () => {
+      if (!lastSummary) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(lastSummary).then(showToast).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = lastSummary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    }
+
+    function showToast() {
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    // Theme toggle
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('chronos-theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Init
+    if (localStorage.getItem('chronos-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    targetInput.value = getTodayISO();
+    dobInput.addEventListener('input', calculate);
+    targetInput.addEventListener('input', calculate);
+  </script>
+</body>
+</html>
